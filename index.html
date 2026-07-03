@@ -25,6 +25,8 @@
     color: var(--text-light);
     font-family: 'Lato', sans-serif;
     overflow-x: hidden;
+    /* Empezamos con el scroll bloqueado obligatoriamente */
+    overflow-y: hidden; 
   }
 
   /* ── PETALS ── */
@@ -544,20 +546,19 @@
 </head>
 <body>
 
-<!-- Music button -->
-<button id="music-btn" title="Música">▶</button>
+<!-- Pantalla de bienvenida con correcciones de tamaño y bloqueo de scroll -->
+<div id="welcome-screen" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.95); color:white; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:99999; overflow:hidden;">
+  <h2>¡Tengo una sorpresa para ti!</h2>
+  <button id="start-btn" style="padding:15px 30px; font-size:18px; cursor:pointer; border-radius:20px; border:none; background:#ff4757; color:white; font-weight:bold; margin-top:20px;">Abrir Sorpresa 🎁</button>
+</div>
 
-<!-- Falling petals canvas -->
+<!-- Tus elementos actuales -->
+<button id="music-btn" title="Música">▶</button>
 <canvas id="petals-canvas"></canvas>
 
 <audio id="bg-music" loop>
   <source src="En Tu Cumpleaños - El Charrito Negro.mp3" type="audio/mpeg">
 </audio>
-
-
-
-  
-
 
 <!-- ══════════════ SECTION 1: HERO ══════════════ -->
 <section id="hero">
@@ -626,7 +627,7 @@
   <div class="divider"><span></span><div class="divider-dot"></div><span></span></div>
   <h2 class="msg-title">Para ti, mi amor</h2>
   <div class="msg-body">
-    <p>Este mes volví a confirmar que el tiempo se puede medir en miradas. Que las palabras pueden volverse caricia y que un «hola» al amanecer puede sostener el resto del día.</p>
+    <p>Este mes volví a confirmar que el tiempo se puede medir en miradas. Que las palabras pueden volverse caricia y que un "hola" al amanecer puede sostener el resto del día.</p>
     <p>Hoy celebro tu cumple, un pedacito de vida donde sigues apareciendo como mi parte favorita del día.</p>
     <p class="msg-signature">Feliz cumpleaños, mi amor.</p>
   </div>
@@ -641,7 +642,7 @@
     <div class="carousel-track-outer">
       <div class="carousel-track" id="carousel-track">
 
-        <!-- CARD 1 – replace <div class="photo-placeholder"> with <img src="TU_FOTO.jpg"> -->
+        <!-- CARD 1 -->
         <div class="photo-card">
           <img src="11.jpeg" alt="dibujados para amarnos">
           <p class="photo-caption">dibujados para amarnos</p>
@@ -649,21 +650,18 @@
 
         <!-- CARD 2 -->
         <div class="photo-card">
-          
           <img src="12.jpeg" alt="cada beso, un para siempre">
           <p class="photo-caption">cada beso, un para siempre</p>
         </div>
 
         <!-- CARD 3 -->
         <div class="photo-card">
-          
           <img src="13.jpeg" alt="tu abrazo, mi lugar favorito"> 
           <p class="photo-caption">tu abrazo, mi lugar favorito</p>
         </div>
 
         <!-- CARD 4 -->
         <div class="photo-card">
-          
           <img src="14.jpeg" alt="tu abrazo, mi lugar favorito">
           <p class="photo-caption">contigo, todo tiene sentido</p>
         </div>
@@ -693,7 +691,6 @@
       <div class="tl-heart">♥</div>
       <div class="tl-card">
         <img src="16.jpeg" class="tl-img" alt="">
-        
         <p class="tl-date">Julio · 2026</p>
         <h3 class="tl-heading">De camino a amarte siempre</h3>
         <p class="tl-desc">La mejor hincha de millos y yo fan numero uno de ti corazon azulito.</p>
@@ -704,7 +701,6 @@
       <div class="tl-heart">♥</div>
       <div class="tl-card">
         <img src="17.jpeg" class="tl-img" alt="">
-      
         <p class="tl-date">Julio · 2026</p>
         <h3 class="tl-heading">Nuestros abrazos los mejores</h3>
         <p class="tl-desc">Aquella primera mirada que decidió, sin avisar, que todo iba a cambiar.</p>
@@ -775,11 +771,33 @@
 </section>
 
 <script>
-/* ─── MUSIC ─────────────────────────────────────── */
+/* ─── PANTALLA DE BIENVENIDA Y AUDIO FUSIONADO ──────────────── */
 const audio = document.getElementById('bg-music');
 const btn = document.getElementById('music-btn');
+const welcomeScreen = document.getElementById('welcome-screen');
+const startBtn = document.getElementById('start-btn');
 let playing = false;
 
+// Acción al hacer clic en "Abrir Sorpresa 🎁"
+if (startBtn) {
+  startBtn.addEventListener('click', () => {
+    // 1. Desaparece la pantalla negra por completo
+    welcomeScreen.style.display = 'none'; 
+    
+    // 2. Devuelve el scroll normal a la página para que pueda bajar
+    document.body.style.overflowY = 'auto';
+    
+    // 3. Intenta reproducir la música inmediatamente
+    audio.play().then(() => { 
+      playing = true; 
+      btn.textContent = '⏸'; 
+    }).catch((error) => {
+      console.log("El navegador bloqueó el audio:", error);
+    });
+  });
+}
+
+// Control manual del botón flotante pequeño (esquina superior derecha)
 btn.addEventListener('click', () => {
   if (playing) {
     audio.pause();
@@ -790,14 +808,6 @@ btn.addEventListener('click', () => {
   }
   playing = !playing;
 });
-
-// Auto-play on first interaction
-document.addEventListener('click', function autoPlay() {
-  if (!playing) {
-    audio.play().then(() => { playing = true; btn.textContent = '⏸'; }).catch(() => {});
-  }
-  document.removeEventListener('click', autoPlay);
-}, { once: true });
 
 /* ─── CAROUSEL ───────────────────────────────────── */
 const track = document.getElementById('carousel-track');
@@ -862,7 +872,7 @@ function makePetal() {
 
 for (let i = 0; i < PETAL_COUNT; i++) {
   const p = makePetal();
-  p.y = Math.random() * canvas.height; // spread initial positions
+  p.y = Math.random() * canvas.height;
   petals.push(p);
 }
 
